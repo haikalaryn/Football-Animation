@@ -1,0 +1,16 @@
+{
+  "name": "football-animation",
+  "version": "0.6.0",
+  "description": "Offline low-poly football scenes and an agent skill",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.cjs && node scripts/lab.cjs && node scripts/simulate.cjs",
+    "test": "node scripts/test-prompt.cjs && npm run build && node scripts/test-motion.cjs && node scripts/test-match.cjs && node scripts/test-sequence.cjs && node scripts/check-kits.cjs",
+    "reel": "node scripts/render-match.cjs portrait.mp4"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.14.0",
+    "three": "0.160.0"
+  }
+}

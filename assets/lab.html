@@ -1,0 +1,22 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football Animation · Motion Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b191a;color:#eaf4ee;font:14px system-ui;overflow:hidden}
+canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+header,footer,.row{display:flex;align-items:center;gap:8px}
+header{padding:10px 3vw;justify-content:space-between}strong{letter-spacing:.08em;font-size:14px}strong b{color:#c6ff78}
+footer{flex-direction:column;padding:12px 3vw 16px;gap:12px}.row{width:100%;justify-content:center}
+button,select{background:#1d3335;border:1px solid #34494a;border-radius:8px;color:inherit;font:600 13px system-ui;padding:8px 12px;cursor:pointer;white-space:nowrap}
+button:hover,select:hover{border-color:#c6ff78}.active{color:#102422;background:#c6ff78;border-color:#c6ff78}
+input{accent-color:#c6ff78;flex:1;min-width:30px;cursor:pointer}output{font:12px monospace}
+#actions{flex-wrap:wrap}#play{min-width:66px}#stage{position:relative}#tag{position:absolute;left:3vw;top:18px;font-weight:700;font-size:18px;text-shadow:0 1px 6px #173b28;pointer-events:none}
+@media(max-width:680px){button,select{padding:7px;font-size:12px}header,.row{gap:4px}strong{font-size:12px}output{font-size:10px}footer{gap:8px;padding:8px}#play{min-width:45px}}
+</style><body>
+<header><strong>FOOTBALL <b>ANIMATION</b></strong><div class="row" style="width:auto"><select id="cast" aria-label="Pemain"></select><select id="angle" aria-label="Kamera"><option value="-1.16">Serong</option><option value="-1.571">Samping</option><option value="0">Depan</option><option value="3.14">Belakang</option><option value="-1.4">Kaki</option></select><button id="auto">Semua</button></div></header>
+<main id="stage"><span id="tag"></span></main>
+<footer><div class="row" id="actions"></div><div class="row">
+<button id="play">Jeda</button><button id="repeat" aria-label="Ulang dari awal">↺</button>
+<input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="Waktu">
+<output id="clock"></output>
+<select id="rate" aria-label="Kecepatan"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+</div></footer>

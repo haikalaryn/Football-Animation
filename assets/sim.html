@@ -1,0 +1,24 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football Animation · Simulasi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b191a;color:#eaf4ee;font:14px system-ui;height:100dvh;display:flex;flex-direction:column}
+header,footer,form{display:flex;align-items:center;gap:8px;padding:12px 2vw;flex-wrap:wrap}
+strong{letter-spacing:.07em;margin-right:auto}strong b{color:#c6ff78}main{position:relative;min-height:170px;flex:1}
+canvas{display:block;cursor:grab;touch-action:none}
+button,input,select{background:#193033;color:inherit;border:1px solid #375053;padding:9px 11px;border-radius:8px;font:600 13px system-ui;min-width:0}
+button,select{cursor:pointer}button:hover,select:hover{border-color:#c6ff78}
+input{flex:1;accent-color:#c6ff78;font-weight:400}input[type=range]{padding:0}
+.primary{color:#102422;background:#c6ff78;border-color:#c6ff78}
+#tag{position:absolute;left:2vw;top:5%;background:#0b191acf;border-left:3px solid #c6ff78;font-weight:600;padding:8px 12px;pointer-events:none}
+output{font:12px monospace}form{padding-top:0}#error{color:#ffd59c;padding:0 2vw}
+@media(max-width:600px){strong{width:100%}button,select,input{padding:7px 6px;font-size:12px}header,footer,form{gap:4px}#kind{flex:1}output{font-size:10px}}
+main{display:grid;place-items:center;overflow:hidden;background:#081313}
+canvas{position:absolute}#tag{left:50%;top:2%;transform:translateX(-50%);font-size:12px;white-space:nowrap;z-index:2}
+#graphics[aria-pressed=true]{color:#c6ff78}
+@media(max-width:600px){strong{width:auto;margin:0}#kind{min-width:124px}header{justify-content:center}#tag{font-size:11px}}
+</style>
+<body><header><strong>FOOTBALL <b>ANIMATION</b></strong><select id="kind" aria-label="Skenario"></select><select id="cam" aria-label="Kamera"></select><select id="who" aria-label="Pemain"></select><select id="format" aria-label="Format"><option>9:16</option><option>16:9</option></select><button id="graphics" aria-pressed="true">Taktik</button><label><input type="checkbox" id="replay" checked> Replay</label></header>
+<main id="stage"><span id="tag"></span></main>
+<footer><button id="play">Jeda</button><button id="restart" aria-label="Ulang">↺</button><input id="seek" type="range" min="0" max="10000" aria-label="Waktu"><output id="time"></output>
+<select id="speed" aria-label="Kecepatan"><option value=".25">¼×</option><option value="0.5">½×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></footer>
+<form id="form"><input id="prompt" aria-label="Prompt" maxlength="300" placeholder="/football-animation overlap, tim biru, bola kuning"><button class="primary">Simulasikan</button></form><div role="alert" id="error"></div>

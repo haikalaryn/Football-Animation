@@ -1,0 +1,71 @@
+# Football Animation
+
+Skill untuk AI agent yang mengubah kalimat menjadi animasi sepak bola 3D low-poly. Hasilnya HTML interaktif atau video MP4, dibuat di komputer sendiri tanpa API key.
+
+*An agent skill that turns a sentence into a low-poly 3D football animation, as offline HTML or MP4. Prompts are mainly Indonesian.*
+
+<img src="preview-demo.webp" width="300" alt="Pemain nomor 10 melakukan step-over melewati bek lalu menembak ke pojok kanan atas">
+
+`nomor 10 step over melewati 1 bek lalu menembak melengkung ke pojok kanan atas`
+
+## Pasang
+
+Salin folder ini ke folder skill agent dengan nama `football-animation`, misalnya `.claude/skills/football-animation` atau `.agents/skills/football-animation`. Lalu minta agent:
+
+> Gunakan football-animation untuk membuat penalti panenka, simpan sebagai MP4.
+
+| Kebutuhan | Untuk |
+|---|---|
+| Node.js | Membuat HTML |
+| `npm install`, Chrome atau Edge, FFmpeg | Render MP4 dan menjalankan tes |
+
+Isi `CHROME_PATH` jika browser berada di lokasi khusus.
+
+## Pakai tanpa agent
+
+Buka [simulation.html](simulation.html) di browser, ketik prompt, lalu tekan **Simulasikan**. Dari terminal:
+
+~~~sh
+node scripts/simulate.cjs latihan.html "3 lawan 2, sayap kiri, kamera atas"
+node scripts/simulate.cjs
+node scripts/render-match.cjs gol.mp4 "nomor 9 dribel lalu menembak tinggi, gol"
+~~~
+
+Render MP4 memakai `simulation.html` di folder ini. Perintah kedua membuatnya kembali. Video berukuran 1080 x 1920 pada 60 fps tanpa suara. Tambahkan `landscape` untuk 1920 x 1080.
+
+## Contoh prompt
+
+| Jenis | Contoh |
+|---|---|
+| Skenario | `3 lawan 2`, `overlap`, `high pressing`, `build-up`, `sepak pojok kiri`, `bicycle kick crossing dari kanan`, `penalti` |
+| Rangkaian aksi | `nomor 10 satu-dua dengan nomor 7 lalu menembak` |
+| Hasil tembakan | `gol`, `meleset`, `melambung`, `kena tiang`, `kena mistar`, `ditepis kiper`, `ditangkap kiper` |
+| Kamera | `kamera atas`, `ikuti bola`, `highlight nomor 11`, `orbit` |
+| Tampilan | `tim biru, lawan merah, kiper kuning`, `rumput basah`, `tanpa overlay` |
+
+### Istilah teknik
+
+| Untuk | Istilah |
+|---|---|
+| Melewati bek | trivela, elastico, step over, cut inside, double touch, body feint |
+| Mengumpan | trivela, rabona, finesse, chip, cutback, first time |
+| Menembak | trivela, finesse atau melengkung, knuckleball, rabona, chip, panenka, volley, first time |
+
+Sebut nomor pemainnya saat memakai istilah. Kiri dan kanan gawang dilihat dari sisi penendang. Istilah yang tidak dikenal ditolak dengan pesan. Sinonimnya ada di [kamus](assets/terms.js).
+
+Untuk adegan lain, tulis naskah JSON dan jalankan dengan `--plan`. Lihat [contoh naskah](assets/examples/short-corner.script.json) dan [petunjuk lengkap](SKILL.md).
+
+## Batas
+
+- Gerakan dibuat secara prosedural, bukan motion capture.
+- Hasil adegan mengikuti prompt. Ini bukan simulasi pertandingan bebas.
+- Rangkaian aksi memuat paling banyak 8 aksi dan 2 bek yang dilewati.
+- Roulette, nutmeg, backheel, sliding tackle, lemparan ke dalam dan impor karakter sendiri belum tersedia.
+
+## Kontribusi
+
+Jalankan `npm install` lalu `npm test`. Untuk istilah baru, tambahkan data di [terms.js](assets/terms.js), gerakannya di [sequence.js](assets/sequence.js) dan [match.js](assets/match.js), serta tes yang mengukur gerakannya.
+
+## Lisensi
+
+[MIT](LICENSE). Three.js r160 disertakan dengan [lisensinya sendiri](assets/THREE-LICENSE.txt). Kamera diadaptasi dari modul V6 studio.

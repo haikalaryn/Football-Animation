@@ -1,0 +1,4 @@
+interface:
+  display_name: "Football Animation"
+  short_description: "Build low-poly football scenes and simulations"
+  default_prompt: "Use $football-animation to simulate a three-player escape from pressing."
