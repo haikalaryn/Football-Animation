@@ -68,4 +68,4 @@ Jalankan `npm install` lalu `npm test`. Untuk istilah baru, tambahkan data di [t
 
 ## Lisensi
 
-[MIT](LICENSE). Three.js r160 disertakan dengan [lisensinya sendiri](assets/THREE-LICENSE.txt). Kamera diadaptasi dari modul V6 studio.
+[MIT](LICENSE). Kode dibuat dengan bantuan AI. Satu-satunya pustaka pihak ketiga yang disertakan adalah Three.js r160, dengan [lisensinya sendiri](assets/THREE-LICENSE.txt).
