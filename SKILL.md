@@ -1,6 +1,6 @@
 ---
 name: football-animation
-description: Create offline low-poly 3D football (soccer) animations as interactive HTML or MP4 from an Indonesian or simple English prompt. Use when the user wants to animate, simulate or visualise a football move, goal, set piece, tactic or drill (animasi bola, simulasi taktik). Covers presets (counter, overlap, pressing, duel, corner, bicycle kick, penalty), action chains, technique terms (trivela, knuckleball, panenka, elastico, step-over, rabona, chip, volley and more), custom JSON plays, squad portraits and motion studies.
+description: Create offline low-poly 3D football (soccer) animations as interactive HTML or MP4 from an Indonesian or simple English prompt. Use when the user wants to animate, simulate or visualise a football move, goal, set piece, tactic or drill (animasi bola, simulasi taktik). Covers presets (counter, overlap, pressing, duel, corner, bicycle kick, penalty), action chains, technique terms (trivela, knuckleball, panenka, elastico, step-over, rabona, chip, volley and more), the user's own rigged GLB or FBX characters (optional, otherwise the low-poly template), custom JSON plays, squad portraits and motion studies.
 ---
 
 Use Node.js to generate a self-contained HTML preview. Resolve paths relative to this skill. Keep user outputs in the requested project directory.
@@ -14,6 +14,20 @@ The library is a starting point, not the limit. This skill exists to make the an
 3. **Generate a new motion.** Only when the body movement itself is missing (roulette, nutmeg, backheel, scorpion kick, sliding tackle, throw-in), implement an original procedural component with the existing Three.js helpers. Work in the requested project or a separate working copy. Keep a new motion independently callable with a rig and local time. Use [bicycle.js](assets/bicycle.js) as an example. Register the plan, prompt aliases, module load order and any custom ball contact or camera cues. Prefer exposing it as a new touch type or sequence action so later plans and chains can reuse it. Never execute text entered into the simulator as code.
 4. **Prove the result.** Build the standalone page, exercise the exact prompt or plan and run the regression suite. Inspect approach, contact and recovery from the side and the delivery camera. Check ground clearance, ball distance on contact, repeated seeking and camera framing. Correct failures before exporting. Retain the reusable component, plan file and a repeatable test in the project.
 5. **Be honest about approximations.** Tell the user which parts were reused, authored or newly generated, and anything that still differs from the request. Never silently substitute a different action. The offline prompt field in the generated page selects implemented scenes only, because it cannot run new code. The agent does the building.
+
+## Custom characters
+
+Characters are optional. When the user supplies a 3D model, put it on a shirt with `--player <number>=<file>`; every other shirt keeps the low-poly template. Do not ask for an asset when none was offered.
+
+`node scripts/render-match.cjs out.mp4 --player 10=hero.glb --player 1=keeper.fbx "<prompt>"`, and the same option on `scripts/simulate.cjs`. Use `7,9=team.glb` to reuse one file. The generated page also has an import button for the selected shirt.
+
+- Needs a humanoid rig with Mixamo, Ready Player Me, VRM, Unreal or Blender bone names, in `.glb` or `.fbx`. FBX older than 7.0 is converted through Blender when installed (`BLENDER_PATH`). An unrigged model must be rigged first; say so instead of substituting the template silently.
+- Name the shirt in the prompt so the character actually appears. The renderer stops when the chosen number is not in the scene.
+- [avatar.js](assets/avatar.js) copies the template's pose to the imported skeleton, fits leg length, and solves the feet with the model's own shoes. Moves added to the template work on characters without extra code.
+- Check a new model with `node scripts/test-avatar.cjs <file>`, then look at the render: numbers do not reveal missing textures. Report missing textures, stiff clothing and static faces honestly.
+- Kit colours apply to template players only. Characters have no goalkeeper gloves.
+- `simulate.cjs --player` embeds the model in the HTML. Remind the user to check redistribution rights before sharing it. Never add a user's model to this repository.
+- 2D images (PNG, sprites) are not supported yet.
 
 ## Technique terms
 

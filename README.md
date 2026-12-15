@@ -1,8 +1,8 @@
 # Football Animation
 
-Skill untuk AI agent yang mengubah kalimat menjadi animasi sepak bola 3D low-poly. Hasilnya HTML interaktif atau video MP4, dibuat di komputer sendiri tanpa API key.
+Engine animasi sepak bola untuk AI agent. Jelaskan taktik atau gerakannya, pakai karakter 3D sendiri atau template low-poly bawaan, lalu dapatkan HTML interaktif atau video MP4. Semuanya dibuat di komputer sendiri tanpa API key.
 
-*An agent skill that turns a sentence into a low-poly 3D football animation, as offline HTML or MP4. Prompts are mainly Indonesian.*
+*A football animation engine and agent skill. Describe the play, bring your own rigged 3D players or use the built-in low-poly ones, and get offline HTML or MP4. Prompts are mainly Indonesian.*
 
 <img src="preview-demo.webp" width="300" alt="Pemain nomor 10 melakukan step-over melewati bek lalu menembak ke pojok kanan atas">
 
@@ -33,6 +33,26 @@ node scripts/render-match.cjs gol.mp4 "nomor 9 dribel lalu menembak tinggi, gol"
 
 Render MP4 memakai `simulation.html` di folder ini. Perintah kedua membuatnya kembali. Video berukuran 1080 x 1920 pada 60 fps tanpa suara. Tambahkan `landscape` untuk 1920 x 1080.
 
+## Pakai karakter sendiri
+
+Karakter sendiri bersifat opsional. Nomor yang tidak diberi file tetap memakai template low-poly.
+
+- **Di simulator:** pilih nomor pemain, tekan **Impor karakter**, lalu pilih file `.glb` atau `.fbx`. Tekan **Pakai template** untuk kembali.
+- **Di terminal:**
+
+~~~sh
+node scripts/render-match.cjs gol.mp4 --player 10=karakter.glb "nomor 10 trivela melewati 1 bek lalu menembak"
+node scripts/simulate.cjs tim.html --player 7,9,11=pemain.glb --player 1=kiper.fbx "3 lawan 2, ditepis kiper"
+~~~
+
+| Syarat | Keterangan |
+|---|---|
+| Rig manusia | Nama tulang Mixamo, Ready Player Me, VRM, Unreal atau Blender. Belum punya rig? Pasang dulu, misalnya lewat Mixamo |
+| File | `.glb`, atau `.fbx` versi 7 ke atas dengan tekstur tertanam. GLB tanpa kompresi Draco, Meshopt atau KTX2 |
+| FBX 6.1 | Dikonversi otomatis dari terminal jika Blender terpasang |
+
+Ukuran, arah badan, panjang kaki dan bentuk sepatu disesuaikan otomatis. Warna jersey di prompt hanya berlaku untuk template. Wajah dan pakaian karakter belum dianimasikan terpisah. HTML dari `simulate.cjs --player` memuat file karakternya, jadi pastikan kamu boleh membagikan aset itu.
+
 ## Contoh prompt
 
 | Jenis | Contoh |
@@ -60,7 +80,7 @@ Untuk adegan lain, tulis naskah JSON dan jalankan dengan `--plan`. Lihat [contoh
 - Gerakan dibuat secara prosedural, bukan motion capture.
 - Hasil adegan mengikuti prompt. Ini bukan simulasi pertandingan bebas.
 - Rangkaian aksi memuat paling banyak 8 aksi dan 2 bek yang dilewati.
-- Roulette, nutmeg, backheel, sliding tackle, lemparan ke dalam dan impor karakter sendiri belum tersedia.
+- Roulette, nutmeg, backheel, sliding tackle, lemparan ke dalam dan karakter 2D belum tersedia.
 
 ## Kontribusi
 
@@ -68,4 +88,4 @@ Jalankan `npm install` lalu `npm test`. Untuk istilah baru, tambahkan data di [t
 
 ## Lisensi
 
-[MIT](LICENSE). Kode dibuat dengan bantuan AI. Satu-satunya pustaka pihak ketiga yang disertakan adalah Three.js r160, dengan [lisensinya sendiri](assets/THREE-LICENSE.txt).
+[MIT](LICENSE). Kode dibuat dengan bantuan AI. Pustaka pihak ketiga yang disertakan adalah Three.js r160 beserta pemuat GLB dan FBX-nya ([MIT](assets/THREE-LICENSE.txt)), serta fflate ([MIT](assets/FFLATE-LICENSE.txt)).

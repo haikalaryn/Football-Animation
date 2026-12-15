@@ -4,3 +4,5 @@ node_modules/
 /*.html
 !/simulation.html
 /gloves.png
+*.fbx
+*.glb

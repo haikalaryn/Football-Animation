@@ -2,8 +2,28 @@ const fs=require('node:fs'),path=require('node:path')
 const {parsePrompt}=require('../assets/prompt.js')
 const {validateCustomPlan}=require('../assets/custom.js')
 const {compileScript}=require('./compile-plan.cjs')
-// Usage: <out> [--plan plan.json] ["prompt"]. A plan renders a custom play;
+const {readCharacter}=require('./convert.cjs')
+// Usage: <out> [--plan plan.json] [--player 10=character.glb] ["prompt"]. A plan renders a custom play;
 // the prompt then only adds kits, camera and format modifiers.
+// --player 10=hero.glb or 7,9=hero.fbx. Shirts left out keep the low-poly template.
+function readCharacters(args){
+ const list=[],rest=[],used=new Set()
+ for(let i=0;i<args.length;i++){
+  if(args[i]!=='--player'){rest.push(args[i]);continue}
+  const m=/^([\d,\s]+)=(.+)$/.exec(args[++i]||'')
+  if(!m)throw Error('--player butuh nomor dan file, misalnya --player 10=karakter.glb')
+  const numbers=m[1].split(',').map(s=>Number(s.trim())),file=m[2]
+  for(const n of numbers){
+   if(!Number.isInteger(n)||n<1||n>11)throw Error('--player memakai nomor 1 sampai 11, bukan '+n+'.')
+   if(used.has(n))throw Error('Nomor '+n+' diberi dua karakter.')
+   used.add(n)
+  }
+  if(!/\.(glb|fbx)$/i.test(file))throw Error(path.basename(file)+' harus berupa .glb atau .fbx. Untuk .gltf, ekspor ulang sebagai satu file .glb.')
+  if(!fs.existsSync(file))throw Error('File karakter tidak ditemukan: '+file)
+  list.push({numbers,name:path.basename(file),data:readCharacter(file).toString('base64')})
+ }
+ return {list,rest}
+}
 function readConfig(args){
  const i=args.indexOf('--plan')
  let plan=null
@@ -28,4 +48,4 @@ function readConfig(args){
   throw err
  }
 }
-module.exports={readConfig}
+module.exports={readConfig,readCharacters}

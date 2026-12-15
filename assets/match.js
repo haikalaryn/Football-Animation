@@ -497,6 +497,7 @@ function buildMatch(config,adjust){
  function sample(t){
   t=clamp(t,0,duration)
   for(const a of Object.values(cast)){pose(a,t);reactionPose(a,t,plan.finish)}
+  if(typeof FootballAvatar!=='undefined')FootballAvatar.sample(cast,t,ballAt)
   field.userData.netAt(t,flight?.netHit)
   ball.position.set(...ballAt(t))
   const frame=t*HZ,i=Math.floor(frame)

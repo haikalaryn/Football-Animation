@@ -17,7 +17,7 @@ function setup(input){
  $('format').selectedIndex=config.landscape?1:0
  $('graphics').setAttribute('aria-pressed',config.tactical)
 
- for(const o of squad)o.player.visible=!!match.cast[o.profile.number]
+ FootballAvatar.show(match.cast);characterButtons()
  applyColors(input.kits)
  $('kind').value=config.kind;$('cam').value=config.camera;$('who').replaceChildren()
  for(const pl of match.plan.players)$('who').add(new Option('#'+pl.n,pl.n))
@@ -28,6 +28,31 @@ function setup(input){
  $('who').value=match.cast[config.who]?String(config.who):'7';$('speed').value=config.rate;$('error').textContent=''
  t=0;orbit=0;zoom=1;resize()
 }
+// Imported characters belong to a shirt number and survive scene changes.
+function characterButtons(){$('template').hidden=!FootballAvatar.active.has(Number($('who').value))}
+async function importCharacter(file){
+ const n=Number($('who').value)
+ $('error').textContent='Memuat '+file.name+' untuk nomor '+n+'…'
+ try{
+  const notes=await FootballAvatar.load([{numbers:[n],name:file.name,buffer:await file.arrayBuffer()}])
+  FootballAvatar.show(match.cast);$('error').textContent=notes.join(' ')
+ }catch(err){$('error').textContent=err.message}
+ characterButtons()
+}
+$('character').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)importCharacter(file)}
+$('import').onclick=()=>$('character').click()
+$('template').onclick=()=>{FootballAvatar.remove(Number($('who').value));FootballAvatar.show(match.cast);characterButtons()}
+// Characters packed into the page by simulate.cjs --player.
+window.charactersReady=(async()=>{
+ const nodes=[...document.querySelectorAll('script[data-players]')]
+ if(!nodes.length)return
+ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
+ const notes=await FootballAvatar.load(nodes.map(o=>({numbers:o.dataset.players.split(',').map(Number),name:o.dataset.name,buffer:bytes(o.textContent)})))
+ FootballAvatar.show(match.cast);characterButtons()
+ const absent=[...FootballAvatar.active.keys()].filter(n=>!match.cast[n])
+ if(absent.length)notes.push('Nomor '+absent.join(', ')+' tidak tampil di skenario ini.')
+ $('error').textContent=notes.join(' ')
+})().catch(err=>{$('error').textContent=err.message;return err.message})
 function buildCamera(){
  const mode=$('cam').value,who=$('who').value,portrait=!config.landscape
  const {plan,cast}=match,finish=plan.finish,top=mode==='top',lock=mode==='close'||mode==='orbit'
@@ -180,7 +205,7 @@ $('graphics').onclick=()=>{
 }
 $('replay').onchange=()=>{if(t>=playbackDuration())t=0}
 $('cam').onchange=()=>{orbit=0;zoom=1;buildCamera();$('replay').onchange()}
-$('who').onchange=()=>{$('cam').value='close';buildCamera()}
+$('who').onchange=()=>{$('cam').value='close';buildCamera();characterButtons()}
 $('play').onclick=()=>setPlay(!playing)
 $('restart').onclick=()=>{t=0;setPlay(true)}
 $('seek').oninput=e=>{setPlay(false);t=playbackDuration()*e.target.value/10000}

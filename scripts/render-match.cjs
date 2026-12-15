@@ -1,14 +1,21 @@
 const {spawn}=require('node:child_process')
 const {once}=require('node:events')
-const {readConfig}=require('./config.cjs')
+const {readConfig,readCharacters}=require('./config.cjs')
 const out=process.argv[2]||'portrait.mp4'
-const list=[readConfig(process.argv.slice(3))]
+const {list:characters,rest}=readCharacters(process.argv.slice(3))
+const list=[readConfig(rest)]
 require('./browser.cjs')(async p=>{
  const fps=60
  await p.evaluate(()=>{window.exporting=true;
  
  sun.shadow.mapSize.set(1536,1536);sun.shadow.map?.dispose();sun.shadow.map=null
  })
+ for(const c of characters){
+  const notes=await p.evaluate(async c=>FootballAvatar.load([{...c,buffer:Uint8Array.from(atob(c.data),x=>x.charCodeAt(0)).buffer}]),c)
+  for(const note of notes)console.warn(note)
+ }
+ const absent=await p.evaluate(item=>{setup(item);return [...FootballAvatar.active.keys()].filter(n=>!match.cast[n])},list[0])
+ if(absent.length)throw Error('Nomor '+absent.join(', ')+' tidak tampil di skenario ini. Pilih nomor lain untuk --player.')
  const ff=spawn('ffmpeg',['-loglevel','error','-y','-framerate',String(fps),'-f','image2pipe','-i','-','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']})
  const exit=once(ff,'exit')
  try{

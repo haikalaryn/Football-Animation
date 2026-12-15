@@ -16,8 +16,9 @@ main{display:grid;place-items:center;overflow:hidden;background:#081313}
 canvas{position:absolute}#tag{left:50%;top:2%;transform:translateX(-50%);font-size:12px;white-space:nowrap;z-index:2}
 #graphics[aria-pressed=true]{color:#c6ff78}
 @media(max-width:600px){strong{width:auto;margin:0}#kind{min-width:124px}header{justify-content:center}#tag{font-size:11px}}
+[hidden]{display:none!important}
 </style>
-<body><header><strong>FOOTBALL <b>ANIMATION</b></strong><select id="kind" aria-label="Skenario"></select><select id="cam" aria-label="Kamera"></select><select id="who" aria-label="Pemain"></select><select id="format" aria-label="Format"><option>9:16</option><option>16:9</option></select><button id="graphics" aria-pressed="true">Taktik</button><label><input type="checkbox" id="replay" checked> Replay</label></header>
+<body><header><strong>FOOTBALL <b>ANIMATION</b></strong><select id="kind" aria-label="Skenario"></select><select id="cam" aria-label="Kamera"></select><select id="who" aria-label="Pemain"></select><select id="format" aria-label="Format"><option>9:16</option><option>16:9</option></select><button id="import" title="Pakai file GLB atau FBX untuk nomor yang dipilih">Impor karakter</button><button id="template" hidden>Pakai template</button><input type="file" id="character" accept=".glb,.fbx" hidden aria-label="File karakter"><button id="graphics" aria-pressed="true">Taktik</button><label><input type="checkbox" id="replay" checked> Replay</label></header>
 <main id="stage"><span id="tag"></span></main>
 <footer><button id="play">Jeda</button><button id="restart" aria-label="Ulang">↺</button><input id="seek" type="range" min="0" max="10000" aria-label="Waktu"><output id="time"></output>
 <select id="speed" aria-label="Kecepatan"><option value=".25">¼×</option><option value="0.5">½×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></footer>
