@@ -5,14 +5,14 @@ const {compileScript}=require('./compile-plan.cjs')
 const {readCharacter}=require('./convert.cjs')
 // Usage: <out> [--plan plan.json] [--player 10=character.glb] ["prompt"]. A plan renders a custom play;
 // the prompt then only adds kits, camera and format modifiers.
-// --player 10=hero.glb, 7,9=hero.fbx, or a group: lawan=, tim=, semua=. Shirts left out keep the low-poly template.
+// --player 10=hero.glb, 7,9=hero.fbx, or a group: opponents=, team=, all= (lawan=, tim=, semua=). Shirts left out keep the low-poly template.
 function readCharacters(args){
  const list=[],rest=[],used=new Set()
  for(let i=0;i<args.length;i++){
   if(args[i]!=='--player'){rest.push(args[i]);continue}
-  const m=/^([\d,\s]+|lawan|tim|semua)=(.+)$/i.exec(args[++i]||'')
+  const m=/^([\d,\s]+|lawan|tim|semua|opponents|team|all)=(.+)$/i.exec(args[++i]||'')
   if(!m)throw Error('--player butuh nomor dan file, misalnya --player 10=karakter.glb atau --player lawan=karakter.glb')
-  const scope=/^[a-z]+$/i.test(m[1])?m[1].toLowerCase():'',numbers=scope?[]:m[1].split(',').map(s=>Number(s.trim())),file=m[2]
+  const scope=/^[a-z]+$/i.test(m[1])?({opponents:'lawan',team:'tim',all:'semua'}[m[1].toLowerCase()]||m[1].toLowerCase()):'',numbers=scope?[]:m[1].split(',').map(s=>Number(s.trim())),file=m[2]
   for(const n of numbers){
    if(!Number.isInteger(n)||n<1||n>11)throw Error('--player memakai nomor 1 sampai 11, bukan '+n+'.')
    if(used.has(n))throw Error('Nomor '+n+' diberi dua karakter.')

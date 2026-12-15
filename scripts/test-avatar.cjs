@@ -4,6 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert')
 const {readCharacters}=require('./config.cjs')
 for(const [args,re] of [[['--player','12=a.glb'],/1 sampai 11/],[['--player','10=a.obj'],/\.glb atau \.fbx/],[['--player','10=tidak-ada.glb'],/tidak ditemukan/],[['--player'],/butuh nomor/],[['--player','musuh=a.glb'],/butuh nomor/]])assert.throws(()=>readCharacters(args),re)
+{const f=path.join(__dirname,'../package.json').replace(/package\.json$/,'missing.glb');assert.throws(()=>readCharacters(['--player','opponents='+f]),/tidak ditemukan/)}
 assert.deepEqual(readCharacters(['overlap','landscape']),{list:[],rest:['overlap','landscape']})
 const exporter=fs.readFileSync(path.join(__dirname,'../node_modules/three/examples/jsm/exporters/GLTFExporter.js'),'utf8')
  .replace(/import\s*\{([^}]*)\}\s*from 'three';/,'const {$1} = THREE;').replace(/import .*TextureUtils.*;/,'').replace(/export \{ GLTFExporter \};/,'window.GLTFExporter=GLTFExporter;')

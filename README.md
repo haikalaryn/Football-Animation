@@ -1,104 +1,102 @@
 # Football Animation
 
-Engine animasi sepak bola untuk AI agent. Jelaskan taktik atau gerakannya, pakai karakter 3D sendiri atau template low-poly bawaan, lalu dapatkan HTML interaktif atau video MP4. Semuanya dibuat di komputer sendiri tanpa API key.
+**English** · [Bahasa Indonesia](README.id.md)
 
-*A football animation engine and agent skill. Describe the play, bring your own rigged 3D players or use the built-in low-poly ones, and get offline HTML or MP4. Prompt in English or Indonesian, or in any language through your agent.*
+A football animation engine for AI agents. Describe the tactic or move, bring your own 3D characters or use the built-in low-poly template, and get an interactive HTML page or an MP4 video. Everything runs on your own computer, with no API key.
 
-<img src="preview-demo.webp" width="300" alt="Pemain nomor 10 melakukan step-over melewati bek lalu menembak ke pojok kanan atas">
+<img src="preview-demo.webp" width="300" alt="Number 10 steps over the ball, beats a defender and shoots into the top right corner">
 
-`nomor 10 step over melewati 1 bek lalu menembak melengkung ke pojok kanan atas`
+`number 10 does a step-over past a defender, then curls it into the top right corner`
 
-## Pasang
+## Install
 
-Salin folder ini ke folder skill agent dengan nama `football-animation`, misalnya `.claude/skills/football-animation` atau `.agents/skills/football-animation`. Lalu minta agent:
-
-> Gunakan football-animation untuk membuat penalti panenka, simpan sebagai MP4.
-
-| Kebutuhan | Untuk |
-|---|---|
-| Node.js | Membuat HTML |
-| `npm install`, Chrome atau Edge, FFmpeg | Render MP4 dan menjalankan tes |
-
-Isi `CHROME_PATH` jika browser berada di lokasi khusus.
-
-## Pakai tanpa agent
-
-Buka [simulation.html](simulation.html) di browser, ketik prompt, lalu tekan **Simulasikan**. Dari terminal:
+Clone the repository into your agent's skill folder:
 
 ~~~sh
-node scripts/simulate.cjs latihan.html "3 lawan 2, sayap kiri, kamera atas"
-node scripts/simulate.cjs
-node scripts/render-match.cjs gol.mp4 "nomor 9 dribel lalu menembak tinggi, gol"
+git clone https://github.com/haikalaryn/Football-Animation.git .claude/skills/football-animation
 ~~~
 
-Render MP4 memakai `simulation.html` di folder ini. Perintah kedua membuatnya kembali. Video berukuran 1080 x 1920 pada 60 fps tanpa suara. Tambahkan `landscape` untuk 1920 x 1080.
+Use `.agents/skills/football-animation` for agents that read that folder. Then ask in your own words, in any language:
 
-## Pakai karakter sendiri
+> Use football-animation. This is my character, hero.glb, make him number 10. He beats one defender with a trivela and shoots into the top corner, but the keeper saves it. Save it as MP4.
 
-Karakter sendiri bersifat opsional. Nomor yang tidak diberi file tetap memakai template low-poly.
+| You need | For |
+|---|---|
+| Node.js | Creating HTML |
+| `npm install`, Chrome or Edge, and FFmpeg | Rendering MP4 and running the tests |
 
-- **Di simulator:** pilih nomor pemain, tekan **Impor karakter**, lalu pilih file `.glb` atau `.fbx`. Tekan **Pakai template** untuk kembali.
-- **Di terminal:**
+Set `CHROME_PATH` if your browser is installed somewhere unusual.
+
+## Use it without an agent
+
+Open [simulation.html](simulation.html) in a browser, type a prompt and press **Simulasikan** (Simulate). From a terminal in this folder:
 
 ~~~sh
-node scripts/render-match.cjs gol.mp4 --player 10=karakter.glb "nomor 10 trivela melewati 1 bek lalu menembak"
-node scripts/render-match.cjs duel.mp4 --player 9=bintang.glb --player semua=bintang.glb "3 lawan 2, tim biru, lawan merah"
-node scripts/simulate.cjs tim.html --player lawan=pemain.glb --player 1=kiper.fbx "3 lawan 2, ditepis kiper"
+node scripts/simulate.cjs attack.html "3v2 counter attack down the left wing, top-down camera"
+node scripts/render-match.cjs goal.mp4 "number 9 dribbles, then shoots into the top left corner"
 ~~~
 
-**Satu karakter untuk banyak pemain.** Pakai `lawan`, `tim` atau `semua` sebagai ganti nomor, atau pilihan yang sama di simulator. Jersey, celana dan sepatunya mengikuti warna tim, sedangkan kulit, rambut dan tinggi badan dibuat berbeda. Karakter yang dipasang ke satu nomor saja mempertahankan pakaian aslinya. Bentuk wajah dan model rambut tetap sama untuk semua salinan.
+Videos are 1080 x 1920 at 60 fps, without sound. Add `landscape` for 1920 x 1080. Rendering uses the `simulation.html` in this folder. Run `node scripts/simulate.cjs` to rebuild it.
 
-| Syarat | Keterangan |
+## Bring your own characters
+
+Custom characters are optional. Every shirt number without a file keeps the low-poly template.
+
+- **In the simulator:** choose a player number, press **Impor karakter** (Import character) and pick a `.glb` or `.fbx` file. **Pakai template** (Use template) switches back.
+- **In a terminal:**
+
+~~~sh
+node scripts/render-match.cjs goal.mp4 --player 10=hero.glb "number 10 beats a defender with a trivela, then shoots"
+node scripts/render-match.cjs duel.mp4 --player 9=star.glb --player all=star.glb "3v2 counter attack, blue team, red opponents"
+node scripts/simulate.cjs team.html --player opponents=rival.glb --player 1=keeper.fbx "3v2 counter attack, saved by the keeper"
+~~~
+
+**One character, many players.** Use `opponents`, `team` or `all` instead of a number, or the same choice in the simulator. Shirts, shorts and boots take the team colours, while skin tone, hair colour and height vary. A character given to a single number keeps its own clothes. Faces and hairstyles stay the same on every copy.
+
+| Requirement | Details |
 |---|---|
-| Rig manusia | Nama tulang Mixamo, Ready Player Me, VRM, Unreal atau Blender. Belum punya rig? Pasang dulu, misalnya lewat Mixamo |
-| File | `.glb`, atau `.fbx` versi 7 ke atas dengan tekstur tertanam. GLB tanpa kompresi Draco, Meshopt atau KTX2 |
-| FBX 6.1 | Dikonversi otomatis dari terminal jika Blender terpasang |
+| Humanoid rig | Mixamo, Ready Player Me, VRM, Unreal or Blender bone names. No rig yet? Add one first, for example with Mixamo |
+| File | `.glb`, or `.fbx` version 7 or newer with embedded textures. GLB without Draco, Meshopt or KTX2 compression |
+| FBX 6.1 | Converted automatically from the terminal when Blender is installed |
 
-Ukuran, arah badan, panjang kaki dan bentuk sepatu disesuaikan otomatis. Pewarnaan jersey memerlukan mesh atau material baju yang terpisah dari badan. Wajah dan pakaian karakter belum dianimasikan terpisah. HTML dari `simulate.cjs --player` memuat file karakternya, jadi pastikan kamu boleh membagikan aset itu.
+Size, facing direction, leg length and shoe shape are fitted automatically. Team colours need clothes that are separate from the body mesh or material. Faces and clothing are not animated on their own. HTML made with `simulate.cjs --player` contains the character file, so make sure you are allowed to share it.
 
-## Bahasa prompt
+## Writing prompts
 
-Lewat agent, pakai bahasa apa saja. Agent memahami maksudnya lalu menerjemahkannya untuk engine. Simulator dan terminal membaca bahasa Indonesia dan Inggris sehari-hari secara langsung, tanpa AI. Contoh:
+Through an agent, any language and any wording works. The simulator and terminal read everyday English and Indonesian directly, without AI. Unknown words are reported, never guessed.
 
-- `Number 10 beats two defenders and passes to number 9, who shoots into the top right corner`
-- `3v2 counter attack, blue team, red opponents, the keeper saves it`
-- `nomor 10 melewati 2 bek, umpan ke nomor 9, lalu nomor 9 menembak ke pojok kanan atas`
-
-Kata yang tidak dikenal ditolak dengan pesan, tidak ditebak. Tombol dan keterangan di simulator masih berbahasa Indonesia.
-
-## Contoh prompt
-
-| Jenis | Contoh |
+| Type | Examples |
 |---|---|
-| Skenario | `3 lawan 2`, `overlap`, `high pressing`, `build-up`, `sepak pojok kiri`, `bicycle kick crossing dari kanan`, `penalti` |
-| Rangkaian aksi | `nomor 10 satu-dua dengan nomor 7 lalu menembak` |
-| Hasil tembakan | `gol`, `meleset`, `melambung`, `kena tiang`, `kena mistar`, `ditepis kiper`, `ditangkap kiper` |
-| Kamera | `kamera atas`, `ikuti bola`, `highlight nomor 11`, `orbit` |
-| Tampilan | `tim biru, lawan merah, kiper kuning`, `rumput basah`, `tanpa overlay` |
+| Scene | `3v2 counter attack`, `1v1`, `overlap`, `high press`, `build-up`, `corner kick from the left`, `bicycle kick from a cross from the right`, `penalty` |
+| Chain of actions | `number 10 plays a one-two with 7 and then shoots` |
+| Outcome | `goal`, `goes wide`, `over the bar`, `hits the post`, `hits the crossbar`, `saved by the keeper`, `caught by the keeper` |
+| Camera | `top-down camera`, `follow the ball`, `follow number 11`, `orbit` |
+| Look | `blue team, red opponents, yellow keeper`, `wet pitch`, `without overlay` |
 
-### Istilah teknik
+### Technique terms
 
-| Untuk | Istilah |
+| For | Terms |
 |---|---|
-| Melewati bek | trivela, elastico, step over, cut inside, double touch, body feint |
-| Mengumpan | trivela, rabona, finesse, chip, cutback, first time |
-| Menembak | trivela, finesse atau melengkung, knuckleball, rabona, chip, panenka, volley, first time |
+| Beating a defender | trivela, elastico, step-over, cut inside, double touch, body feint |
+| Passing | trivela, rabona, finesse, chip, cutback, first time |
+| Shooting | trivela, finesse or curled, knuckleball, rabona, chip, panenka, volley, first time |
 
-Sebut nomor pemainnya saat memakai istilah. Kiri dan kanan gawang dilihat dari sisi penendang. Istilah yang tidak dikenal ditolak dengan pesan. Sinonimnya ada di [kamus](assets/terms.js).
+Name the player's number when you use a term. Left and right corners are seen from the shooter. All synonyms are in the [dictionary](assets/terms.js).
 
-Untuk adegan lain, tulis naskah JSON dan jalankan dengan `--plan`. Lihat [contoh naskah](assets/examples/short-corner.script.json) dan [petunjuk lengkap](SKILL.md).
+For anything else, write a JSON script and run it with `--plan`. See the [example script](assets/examples/short-corner.script.json) and the [full guide](SKILL.md).
 
-## Batas
+## Limits
 
-- Gerakan dibuat secara prosedural, bukan motion capture.
-- Hasil adegan mengikuti prompt. Ini bukan simulasi pertandingan bebas.
-- Rangkaian aksi memuat paling banyak 8 aksi dan 2 bek yang dilewati.
-- Roulette, nutmeg, backheel, sliding tackle, lemparan ke dalam dan karakter 2D belum tersedia.
+- Movement is procedural, not motion capture.
+- Scenes follow your prompt. This is not a free match simulation.
+- A chain holds up to 8 actions and 2 beaten defenders.
+- Roulettes, nutmegs, backheels, sliding tackles, throw-ins and 2D characters are not available yet.
+- Simulator buttons and captions are in Indonesian.
 
-## Kontribusi
+## Contributing
 
-Jalankan `npm install` lalu `npm test`. Untuk istilah baru, tambahkan data di [terms.js](assets/terms.js), gerakannya di [sequence.js](assets/sequence.js) dan [match.js](assets/match.js), serta tes yang mengukur gerakannya.
+Run `npm install`, then `npm test`. For a new term, add its data to [terms.js](assets/terms.js), its movement to [sequence.js](assets/sequence.js) and [match.js](assets/match.js), and a test that measures the movement.
 
-## Lisensi
+## License
 
-[MIT](LICENSE). Kode dibuat dengan bantuan AI. Pustaka pihak ketiga yang disertakan adalah Three.js r160 beserta pemuat GLB dan FBX-nya ([MIT](assets/THREE-LICENSE.txt)), serta fflate ([MIT](assets/FFLATE-LICENSE.txt)).
+[MIT](LICENSE). The code was written with AI assistance. Bundled third-party libraries are Three.js r160 with its GLB and FBX loaders ([MIT](assets/THREE-LICENSE.txt)) and fflate ([MIT](assets/FFLATE-LICENSE.txt)).
