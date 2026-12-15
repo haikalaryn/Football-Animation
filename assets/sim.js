@@ -212,16 +212,16 @@ $('who').onchange=()=>{$('cam').value='close';buildCamera();characterButtons()}
 $('play').onclick=()=>setPlay(!playing)
 $('restart').onclick=()=>{t=0;setPlay(true)}
 $('seek').oninput=e=>{setPlay(false);t=playbackDuration()*e.target.value/10000}
-$('form').onsubmit=e=>{e.preventDefault();try{const input=$('prompt').value,colors=readKits(input)
+$('form').onsubmit=e=>{e.preventDefault();try{const input=canonicalPrompt($('prompt').value.replace(/^\s*\/football-animation\b/i,'')),colors=readKits(input)
  const stripped=input.replace(/^\s*\/football-animation\b/i,'').trim()
- if(/^(reset warna|reset jersey|reset kit)$/i.test(stripped)){
+ if(/^(reset warna|reset colou?rs|reset jersey|reset kit)$/i.test(stripped)){
   config.kits={};applyColors();$('error').textContent='';return
  }
  let next
  if(Object.keys(colors).length&&!unsupported(stripped.toLowerCase())&&!/overlap|press|drib|terima|nembak|tembak|sundul|crossing|terobosan|satu.dua|lewati|nomor \d|lawan [12]|[123]v|counter|balik|build|umpan|pojok|inverted|saling|rebut|duel|shield|highlight|ikuti|kamera|landscape|portrait|16:9|9:16/i.test(stripped)){
   if('plain' in colors)for(const role of ['home','away','keeper'])delete config.kits[role+'.plain']
   Object.assign(config.kits,colors);applyColors(config.kits);$('error').textContent='';return
- }else next=parsePrompt(input)
+ }else next=parsePrompt($('prompt').value)
  next.kits={...config.kits,...next.kits};setup(next);setPlay(true)}catch(err){$('error').textContent=err.message}}
 r.domElement.onpointerdown=e=>{start=e.clientX;r.domElement.setPointerCapture(e.pointerId)}
 r.domElement.onpointermove=e=>{if(start!==null){orbit-=(e.clientX-start)*.009;start=e.clientX}}

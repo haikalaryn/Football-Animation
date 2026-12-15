@@ -89,7 +89,7 @@ assert.throws(()=>parsePrompt('nomor 10 dribel lalu umpan ke 9 ditangkap'),/diak
  // Load sequence.js in Node to verify generated keyframes and touches.
  const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
  const ctx={Math,Number,Array,Object,Map,Set,Error,console}
- for(const f of ['terms.js','prompt.js','sequence.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../assets',f),'utf8'),ctx)
+ for(const f of ['terms.js','language.js','prompt.js','sequence.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../assets',f),'utf8'),ctx)
  // 1. Dictionary completeness
  for(const [k,t] of Object.entries(FOOTBALL_TERMS)){
   assert.equal(t.id,k)
@@ -179,6 +179,80 @@ assert.throws(()=>parsePrompt('nomor 10 dribel lalu umpan ke 9 ditangkap'),/diak
   assert.ok(Math.abs(arc.at(T)[i]-end[i])<eps)
   assert.ok(Math.abs((end[i]-arc.at(T-eps)[i])/eps-arc.velocity[i])<.001)
  }
+}
+
+// Everyday English maps to the same scenes; unknown wording is still refused.
+{
+ const {canonicalPrompt}=require('../assets/language.js')
+ const english=[
+  ["Number 10 dribbles past a defender, then shoots into the top right corner", "dribble:10x1 shot:10"],
+  ["Player 10 beats two defenders and passes to number 9, who shoots and scores", "dribble:10x2 pass:10>9 shot:9"],
+  ["#10 receives the ball from #8, plays a through ball to 9, then 9 shoots low", "receive:10 through:10>9 shot:9"],
+  ["number 7 dribbles down the left wing and crosses to 9, who heads it in", "dribble:7 cross:7>9 header:9"],
+  ["10 plays a one-two with 7 and then shoots with his left foot", "onetwo:10>7 shot:10L"],
+  ["number 10 does a step-over past one defender and curls it into the top left corner", "dribble:10x1:stepover shot:10:finesse"],
+  ["number 10 nutmegs a defender", null],
+  ["a panenka penalty", "custom"],
+  ["penalty saved by the keeper", "custom"],
+  ["penalty, the goalkeeper catches it", "custom"],
+  ["3v2 counter attack, the shot hits the post", "counter"],
+  ["three on two counter, blue team, red opponents, yellow keeper", "counter"],
+  ["overlap down the right wing, top-down camera, slow motion", "overlap"],
+  ["corner kick from the left", "corner"],
+  ["1 v 1 duel", "duel"],
+  ["bicycle kick from a cross from the right", "bicycle"],
+  ["high press", "high"],
+  ["build-up from the back", "build"],
+  ["rondo", null],
+  ["number 10 cuts inside and hits a knuckleball off the crossbar", "dribble:10x1:cut_inside shot:10:knuckleball"],
+  ["number 7 hits a rabona cross to number 9, 9 volleys it over the bar", "cross:7>9:rabona shot:9:volley"],
+  ["number 10 takes on a defender with an elastico, then chips the keeper", "dribble:10x1:elastico shot:10:chip"],
+  ["create a video of number 10 using a trivela to beat one defender, then shooting at the top right corner but the keeper saves it", "dribble:10x1:trivela shot:10"],
+  ["number 9 dribbles then shoots 1.6 m high and hits the post, wet pitch", "dribble:9 shot:9"],
+  ["number 10 passes the ball to 9, 9 shoots first time", "pass:10>9 shot:9:first_time"],
+  ["number 10 dribbles and then dances", null],
+  ["high press, follow number 9, landscape", "high"],
+  ["the home team in white, opponents in black, 2 v 1", "escape"],
+  ["number 11 shoots wide", "shot:11"],
+  ["number 10 cuts the ball back to 9 and 9 finishes", "pass:10>9:cutback shot:9"],
+  ["Number 9 takes a penalty and puts it in the bottom left corner", "custom"],
+  ["The number 11 gets the ball on the right flank, skips past two players and whips a cross in for number 9 to head home", "receive:11 dribble:11x2 cross:11>9 header:9"],
+  ["A striker wearing number 9 shoots from outside the box", null],
+  ["8 passes to 10, 10 flicks it to 9", null],
+  ["10 plays it through to 9, 9 slots it home", "through:10>9 shot:9"],
+  ["Number 7 runs at the defender, does a double touch, then finishes low into the left corner", "dribble:7 dribble:7x1:doubletouch shot:7"],
+  ["number 10 gets past one man and shoots, keeper makes the save", "dribble:10x1 shot:10"],
+  ["number 10 dribbles, then hits a trivela into the top right corner", "dribble:10 shot:10:trivela"],
+  ["give me a 2v1 with the blue team attacking", "escape"],
+  ["3v2, number 9 scores", null],
+  ["Show an aerial duel", "aerial"],
+  ["number 10 receives a pass from number 8 and volleys it into the net", "receive:10 shot:10:volley"],
+  ["penalty, high shot, over the bar", "custom"],
+  ["Number 10 does a body feint to beat a defender and shoots; the ball hits the crossbar", "dribble:10x1:feint shot:10"],
+  ["number 10 bends it around the keeper into the far corner", null],
+  ["number 9 heads the ball", null],
+  ["overlap, blue team in white shorts, yellow ball", "overlap"],
+  ["number 10 shot", "shot:10"],
+  ["number 7 plays a give-and-go with 10, then crosses for 9 who heads it over", "onetwo:7>10 cross:7>9 header:9"],
+  ["el número 10 dispara", null],
+  ["Nummer 10 schießt", null],
+  ["number 10 slides in for a tackle", null],
+  ["number 10 dribbles past 2 defenders with his left foot then passes to 9 with his right foot, 9 scores", "dribble:10x2L pass:10>9R shot:9"]
+ ]
+ const show=c=>c.steps?c.steps.map(s=>s.do+':'+s.n+(s.to?'>'+s.to:'')+(s.beat?'x'+s.beat:'')+(s.foot?s.foot[0].toUpperCase():'')+(s.move||s.style?':'+(s.move||s.style):'')).join(' '):c.kind
+ for(const [p,want] of english){
+  if(want===null)assert.throws(()=>parsePrompt(p),p)
+  else assert.equal(show(parsePrompt(p)),want,p)
+ }
+ const c=parsePrompt('Number 10 uses a trivela to beat a defender, then shoots at the top right corner but the keeper saves it')
+ assert.deepEqual([c.shotSide,c.shotHeight,c.outcome],[1,'high','parry'])
+ assert.equal(parsePrompt('penalty, shot into the bottom left corner').shotSide,-1)
+ const kit=parsePrompt('3v2, team in blue, red opponents, the keeper wears yellow').kits
+ assert.deepEqual([kit.home,kit.away,kit.keeper],['#184cb9','#d02a38','#ffcf21'])
+ assert.throws(()=>parsePrompt('number 10 dribbles and then shoots a tornado'),/Unknown words: "tornado"/)
+ assert.throws(()=>parsePrompt('nomor 10 dribel lalu menembak tornado'),/Istilah belum dikenal/)
+ for(const p of ['nomor 10 dribel melewati 2 bek, umpan terobosan ke nomor 9, lalu nomor 9 menembak','3 lawan 2 tinggi, ditepis kiper, rumput basah'])assert.equal(canonicalPrompt(p),p)
+ console.log('english ok:',english.length,'prompts')
 }
 
 // Surface changes should affect the bounce, not the flight to the ground.

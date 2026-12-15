@@ -1,3 +1,4 @@
+const _language=typeof module!=='undefined'?require('./language.js'):{canonicalPrompt,englishError}
 const _terms=typeof module!=='undefined'?require('./terms.js'):{FOOTBALL_TERMS,matchTerms,readCornerTarget,findUnknownTerms}
 const scenarios={bicycle:'Bicycle kick',corner:'Sepak pojok',build:'Build-up',high:'High pressing',invert:'Inverted fullback',exchange:'Saling oper',contest:'Perebutan bola',escape:'2 v 1 · Lolos pressing',counter:'3 v 2 · Serangan balik',duel:'1 v 1 · Lewati bek',overlap:'Overlap & cutback',shield:'1 v 1 · Lindungi bola',aerial:'Duel udara',sequence:'Rangkaian aksi',custom:'Adegan kustom'}
 const modes={broadcast:'Siaran',close:'Ikuti pemain',ball:'Ikuti bola',top:'Taktik',orbit:'Orbit'}
@@ -169,7 +170,14 @@ function parseSequence(text){
  return validateSequence(steps)
 }
 function parsePrompt(raw=''){
- raw=raw.replace(/^\s*\/football-animation\b/i,'').trim()
+ try{return readPrompt(raw)}catch(err){
+  if(/\b(?:the|an?|then|and|who|number|player|shoots?|passes|with|team)\b/i.test(raw))err.message=_language.englishError(err.message)
+  throw err
+ }
+}
+function readPrompt(raw=''){
+ const original=raw.replace(/^\s*\/football-animation\b/i,'').trim()
+ raw=_language.canonicalPrompt(original)
  const kits=readKits(raw)
  const grass=/rumput basah/i.test(raw)?'wet':/rumput kering/i.test(raw)?'dry':'normal'
  const text=raw.toLowerCase().replace(/rumput (basah|kering)/g,'').replace(/tiga/g,'3').replace(/dua/g,'2').replace(/satu/g,'1')
@@ -212,6 +220,6 @@ function parsePrompt(raw=''){
  landscape:/landscape|16\s*:\s*9|horizontal|mendatar/.test(text),drill:/latihan murni|tanpa pendukung/.test(text),
  tactical:!/tanpa (grafis|overlay|panah)|clean/.test(text),offside:/offside/.test(text)&&!/(tanpa|no|without|matikan) (garis )?offside/.test(text),pressure:/agresif|aggressive/.test(text)?1.17:/pasif|santai|passive/.test(text)?.56:1,
  wing:/sayap kanan|bek kanan|pojok kanan|right wing/.test(text)?1:/dari (?:sisi )?kiri|sayap kiri|bek kiri|pojok kiri|left wing/.test(text)?-1:0,
- cover:/bek (?:menutup |jaga |di )?kanan/.test(text)?1.8:-1.8,rate:/slow|lambat/.test(text)?.5:1,prompt:raw}
+ cover:/bek (?:menutup |jaga |di )?kanan/.test(text)?1.8:-1.8,rate:/slow|lambat/.test(text)?.5:1,prompt:original}
 }
 if(typeof module!=='undefined')module.exports={parsePrompt,scenarios,modes,unsupported,parseSequence,validateSequence,defaultSequence}

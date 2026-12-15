@@ -1,9 +1,20 @@
 ---
 name: football-animation
-description: Create offline low-poly 3D football (soccer) animations as interactive HTML or MP4 from an Indonesian or simple English prompt. Use when the user wants to animate, simulate or visualise a football move, goal, set piece, tactic or drill (animasi bola, simulasi taktik). Covers presets (counter, overlap, pressing, duel, corner, bicycle kick, penalty), action chains, technique terms (trivela, knuckleball, panenka, elastico, step-over, rabona, chip, volley and more), the user's own rigged GLB or FBX characters (optional, otherwise the low-poly template), custom JSON plays, squad portraits and motion studies.
+description: Create offline low-poly 3D football (soccer) animations as interactive HTML or MP4 from a request in any language. Use when the user wants to animate, simulate or visualise a football move, goal, set piece, tactic or drill (animasi bola, simulasi taktik). Covers presets (counter, overlap, pressing, duel, corner, bicycle kick, penalty), action chains, technique terms (trivela, knuckleball, panenka, elastico, step-over, rabona, chip, volley and more), the user's own rigged GLB or FBX characters (optional, otherwise the low-poly template), custom JSON plays, squad portraits and motion studies.
 ---
 
 Use Node.js to generate a self-contained HTML preview. Resolve paths relative to this skill. Keep user outputs in the requested project directory.
+
+## Any language, any wording
+
+Users may write in any language and describe the move loosely. Do not make them learn the prompt syntax. Work out the intended actors, actions, order, direction, outcome, kits and camera, then write the engine prompt yourself in canonical Indonesian or plain English:
+
+- Chain: `nomor 10 dribel melewati 2 bek, umpan ke nomor 9, lalu nomor 9 menembak ke pojok kanan atas, ditepis kiper`, or `number 10 beats two defenders, passes to 9, then 9 shoots into the top right corner, saved by the keeper`.
+- Choose shirts when the user gives none: attackers 10, 9, 7, 11, 8; defenders 4-6; keeper 1. "A striker" is 9, "a winger" 7 or 11.
+- Keep the meaning, not the words. If a detail changes the result and is truly ambiguous, ask one short question. If the engine lacks an action, build it (next section) instead of dropping it.
+- Reply in the user's language and mention details you had to choose.
+
+[language.js](assets/language.js) lets the offline parser read everyday English directly. Other languages need the agent.
 
 ## When the request goes beyond the library
 

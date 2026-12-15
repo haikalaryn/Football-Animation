@@ -2,7 +2,7 @@
 
 Engine animasi sepak bola untuk AI agent. Jelaskan taktik atau gerakannya, pakai karakter 3D sendiri atau template low-poly bawaan, lalu dapatkan HTML interaktif atau video MP4. Semuanya dibuat di komputer sendiri tanpa API key.
 
-*A football animation engine and agent skill. Describe the play, bring your own rigged 3D players or use the built-in low-poly ones, and get offline HTML or MP4. Prompts are mainly Indonesian.*
+*A football animation engine and agent skill. Describe the play, bring your own rigged 3D players or use the built-in low-poly ones, and get offline HTML or MP4. Prompt in English or Indonesian, or in any language through your agent.*
 
 <img src="preview-demo.webp" width="300" alt="Pemain nomor 10 melakukan step-over melewati bek lalu menembak ke pojok kanan atas">
 
@@ -55,6 +55,16 @@ node scripts/simulate.cjs tim.html --player lawan=pemain.glb --player 1=kiper.fb
 | FBX 6.1 | Dikonversi otomatis dari terminal jika Blender terpasang |
 
 Ukuran, arah badan, panjang kaki dan bentuk sepatu disesuaikan otomatis. Pewarnaan jersey memerlukan mesh atau material baju yang terpisah dari badan. Wajah dan pakaian karakter belum dianimasikan terpisah. HTML dari `simulate.cjs --player` memuat file karakternya, jadi pastikan kamu boleh membagikan aset itu.
+
+## Bahasa prompt
+
+Lewat agent, pakai bahasa apa saja. Agent memahami maksudnya lalu menerjemahkannya untuk engine. Simulator dan terminal membaca bahasa Indonesia dan Inggris sehari-hari secara langsung, tanpa AI. Contoh:
+
+- `Number 10 beats two defenders and passes to number 9, who shoots into the top right corner`
+- `3v2 counter attack, blue team, red opponents, the keeper saves it`
+- `nomor 10 melewati 2 bek, umpan ke nomor 9, lalu nomor 9 menembak ke pojok kanan atas`
+
+Kata yang tidak dikenal ditolak dengan pesan, tidak ditebak. Tombol dan keterangan di simulator masih berbahasa Indonesia.
 
 ## Contoh prompt
 
