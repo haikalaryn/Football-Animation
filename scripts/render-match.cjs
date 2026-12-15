@@ -10,12 +10,14 @@ require('./browser.cjs')(async p=>{
  
  sun.shadow.mapSize.set(1536,1536);sun.shadow.map?.dispose();sun.shadow.map=null
  })
- for(const c of characters){
-  const notes=await p.evaluate(async c=>FootballAvatar.load([{...c,buffer:Uint8Array.from(atob(c.data),x=>x.charCodeAt(0)).buffer}]),c)
+ if(characters.length){
+  // Send files one at a time, then bind them together so single shirts win.
+  await p.evaluate(item=>{setup(item);window.incoming=[]},list[0])
+  for(const c of characters)await p.evaluate(c=>{incoming.push({...c,buffer:Uint8Array.from(atob(c.data),x=>x.charCodeAt(0)).buffer})},{...c})
+  const {notes,absent}=await p.evaluate(async()=>({absent:incoming.flatMap(c=>c.numbers).filter(n=>!match.cast[n]),notes:await FootballAvatar.load(incoming,match.cast)}))
   for(const note of notes)console.warn(note)
+  if(absent.length)throw Error('Nomor '+absent.join(', ')+' tidak tampil di skenario ini. Pilih nomor lain untuk --player.')
  }
- const absent=await p.evaluate(item=>{setup(item);return [...FootballAvatar.active.keys()].filter(n=>!match.cast[n])},list[0])
- if(absent.length)throw Error('Nomor '+absent.join(', ')+' tidak tampil di skenario ini. Pilih nomor lain untuk --player.')
  const ff=spawn('ffmpeg',['-loglevel','error','-y','-framerate',String(fps),'-f','image2pipe','-i','-','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']})
  const exit=once(ff,'exit')
  try{

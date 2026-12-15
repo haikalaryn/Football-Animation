@@ -9,6 +9,7 @@ function applyColors(kits={}){
   const role=profile.number===1?'keeper':a.pl.red?'away':'home'
   dress(kits[role]??(role==='away'?0xff7345:profile.kit),kits,role)
  }
+ FootballAvatar.show(match.cast)
 }
 function setup(input){
  config=input;match=createMatch(config)
@@ -29,27 +30,29 @@ function setup(input){
  t=0;orbit=0;zoom=1;resize()
 }
 // Imported characters belong to a shirt number and survive scene changes.
-function characterButtons(){$('template').hidden=!FootballAvatar.active.has(Number($('who').value))}
+const chosen=()=>$('scope').value?FootballAvatar.shirts($('scope').value,match.cast):[Number($('who').value)]
+function characterButtons(){$('template').hidden=!chosen().some(n=>FootballAvatar.active.has(n))}
 async function importCharacter(file){
- const n=Number($('who').value)
- $('error').textContent='Memuat '+file.name+' untuk nomor '+n+'…'
+ const scope=$('scope').value,numbers=chosen()
+ $('error').textContent='Memuat '+file.name+' untuk '+(scope||'nomor '+numbers[0])+'…'
  try{
-  const notes=await FootballAvatar.load([{numbers:[n],name:file.name,buffer:await file.arrayBuffer()}])
+  const notes=await FootballAvatar.load([{scope,numbers,name:file.name,buffer:await file.arrayBuffer()}],match.cast)
   FootballAvatar.show(match.cast);$('error').textContent=notes.join(' ')
  }catch(err){$('error').textContent=err.message}
  characterButtons()
 }
 $('character').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)importCharacter(file)}
 $('import').onclick=()=>$('character').click()
-$('template').onclick=()=>{FootballAvatar.remove(Number($('who').value));FootballAvatar.show(match.cast);characterButtons()}
+$('scope').onchange=characterButtons
+$('template').onclick=()=>{for(const n of chosen())FootballAvatar.remove(n);FootballAvatar.show(match.cast);characterButtons()}
 // Characters packed into the page by simulate.cjs --player.
 window.charactersReady=(async()=>{
  const nodes=[...document.querySelectorAll('script[data-players]')]
  if(!nodes.length)return
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
- const notes=await FootballAvatar.load(nodes.map(o=>({numbers:o.dataset.players.split(',').map(Number),name:o.dataset.name,buffer:bytes(o.textContent)})))
+ const notes=await FootballAvatar.load(nodes.map(o=>({scope:o.dataset.scope,numbers:o.dataset.players.split(',').filter(Boolean).map(Number),name:o.dataset.name,buffer:bytes(o.textContent)})),match.cast)
  FootballAvatar.show(match.cast);characterButtons()
- const absent=[...FootballAvatar.active.keys()].filter(n=>!match.cast[n])
+ const absent=nodes.flatMap(o=>o.dataset.players.split(',').filter(Boolean)).filter(n=>!match.cast[n])
  if(absent.length)notes.push('Nomor '+absent.join(', ')+' tidak tampil di skenario ini.')
  $('error').textContent=notes.join(' ')
 })().catch(err=>{$('error').textContent=err.message;return err.message})

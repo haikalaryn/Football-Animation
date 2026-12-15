@@ -19,13 +19,15 @@ The library is a starting point, not the limit. This skill exists to make the an
 
 Characters are optional. When the user supplies a 3D model, put it on a shirt with `--player <number>=<file>`; every other shirt keeps the low-poly template. Do not ask for an asset when none was offered.
 
-`node scripts/render-match.cjs out.mp4 --player 10=hero.glb --player 1=keeper.fbx "<prompt>"`, and the same option on `scripts/simulate.cjs`. Use `7,9=team.glb` to reuse one file. The generated page also has an import button for the selected shirt.
+`node scripts/render-match.cjs out.mp4 --player 10=hero.glb --player 1=keeper.fbx "<prompt>"`, and the same option on `scripts/simulate.cjs`. The generated page also has an import button.
+
+When the user supplies one character, opponents would look out of place as low-poly templates. Offer or use a group: `--player 10=hero.glb --player semua=hero.glb` dresses everyone else from the same model. Groups are `lawan` (defenders and keeper), `tim` (attackers) and `semua`; a list such as `7,9=` works the same way. Group copies take kit colours from the prompt plus varied skin tone, hair colour and height, while a shirt named on its own keeps the model's clothes and wins over the group. Faces and hairstyles stay identical, so suggest a second model when the user wants distinct people.
 
 - Needs a humanoid rig with Mixamo, Ready Player Me, VRM, Unreal or Blender bone names, in `.glb` or `.fbx`. FBX older than 7.0 is converted through Blender when installed (`BLENDER_PATH`). An unrigged model must be rigged first; say so instead of substituting the template silently.
 - Name the shirt in the prompt so the character actually appears. The renderer stops when the chosen number is not in the scene.
 - [avatar.js](assets/avatar.js) copies the template's pose to the imported skeleton, fits leg length, and solves the feet with the model's own shoes. Moves added to the template work on characters without extra code.
 - Check a new model with `node scripts/test-avatar.cjs <file>`, then look at the render: numbers do not reveal missing textures. Report missing textures, stiff clothing and static faces honestly.
-- Kit colours apply to template players only. Characters have no goalkeeper gloves.
+- Kit colours reach group copies only when clothes are separate meshes or materials with recognisable names (Shirt, Tops, Shorts, Bottoms, Shoes). Otherwise a note is printed. Characters have no shirt numbers or goalkeeper gloves.
 - `simulate.cjs --player` embeds the model in the HTML. Remind the user to check redistribution rights before sharing it. Never add a user's model to this repository.
 - 2D images (PNG, sprites) are not supported yet.
 

@@ -3,7 +3,7 @@
 // Optional: node scripts/test-avatar.cjs my-character.glb checks a real file.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert')
 const {readCharacters}=require('./config.cjs')
-for(const [args,re] of [[['--player','12=a.glb'],/1 sampai 11/],[['--player','10=a.obj'],/\.glb atau \.fbx/],[['--player','10=tidak-ada.glb'],/tidak ditemukan/],[['--player'],/butuh nomor/]])assert.throws(()=>readCharacters(args),re)
+for(const [args,re] of [[['--player','12=a.glb'],/1 sampai 11/],[['--player','10=a.obj'],/\.glb atau \.fbx/],[['--player','10=tidak-ada.glb'],/tidak ditemukan/],[['--player'],/butuh nomor/],[['--player','musuh=a.glb'],/butuh nomor/]])assert.throws(()=>readCharacters(args),re)
 assert.deepEqual(readCharacters(['overlap','landscape']),{list:[],rest:['overlap','landscape']})
 const exporter=fs.readFileSync(path.join(__dirname,'../node_modules/three/examples/jsm/exporters/GLTFExporter.js'),'utf8')
  .replace(/import\s*\{([^}]*)\}\s*from 'three';/,'const {$1} = THREE;').replace(/import .*TextureUtils.*;/,'').replace(/export \{ GLTFExporter \};/,'window.GLTFExporter=GLTFExporter;')
@@ -18,10 +18,11 @@ require('./browser.cjs')(async p=>{
    vrm:(k,s)=>'J_Bip_'+(s||'C')+'_'+{hips:'Hips',spine:'Spine',chest:'Chest',neck:'Neck',head:'Head',upleg:'UpperLeg',leg:'LowerLeg',foot:'Foot',toe:'ToeBase',arm:'UpperArm',forearm:'LowerArm',hand:'Hand'}[k],
    blender:(k,s)=>({hips:'hips',spine:'spine',chest:'chest',neck:'neck',head:'head',upleg:'thigh',leg:'shin',foot:'foot',toe:'toe',arm:'upper_arm',forearm:'forearm',hand:'hand'}[k])+(s?'.'+s:'')
   }
+  const names3={hips:'Shorts',upleg:'Shorts',chest:'Shirt',arm:'Shirt',foot:'Shoes',toe:'Shoes',head:'Head'}
   // A stylised body: short legs, big shoes, boxes skinned to one bone each.
   function rig(name,{unit=1,drop=0,turn=null}={}){
    const root=new T.Group(),list=[],box=[]
-   const bone=(parent,k,s,x,y,z)=>{const b=new T.Bone();b.name=name(k,s);b.position.set(x*unit,y*unit,z*unit);parent.add(b);list.push(b);return b}
+   const bone=(parent,k,s,x,y,z)=>{const b=new T.Bone();b.name=name(k,s);b.userData.k=k;b.position.set(x*unit,y*unit,z*unit);parent.add(b);list.push(b);return b}
    const solid=(b,w,h,d,x,y,z)=>box.push([b,w,h,d,x,y,z])
    const hips=bone(root,'hips','',0,.95,0);solid(hips,.3,.2,.2,0,0,0)
    const spine=bone(hips,'spine','',0,.14,0),chest=bone(spine,'chest','',0,.2,0);solid(chest,.36,.34,.2,0,.08,0)
@@ -42,7 +43,7 @@ require('./browser.cjs')(async p=>{
     return g
    })
    const skeleton=new T.Skeleton(list)
-   for(const g of pieces){const m=new T.SkinnedMesh(g,new T.MeshStandardMaterial({color:0x4477cc}));root.add(m);m.bind(skeleton,new T.Matrix4())}
+   for(const g of pieces){const m=new T.SkinnedMesh(g,new T.MeshStandardMaterial({color:0x4477cc}));m.name=names3[list[g.attributes.skinIndex.getX(0)].userData.k]||'Body';root.add(m);m.bind(skeleton,new T.Matrix4())}
    if(turn)root.rotation.set(...turn)
    const prop=new T.Mesh(new T.SphereGeometry(unit),new T.MeshStandardMaterial());prop.name='Stray'
    const outer=new T.Group();outer.add(root,prop);outer.updateMatrixWorld(true);return outer
@@ -111,6 +112,24 @@ require('./browser.cjs')(async p=>{
     rows.push(row)
     if(gap>.02||head>.09||low<-.006||palm>.3||jump>22)fail('regression '+JSON.stringify(row))
    }
+  }
+  // One model for both teams: kits, natural variety, and a star who keeps his look.
+  if(!real){
+   for(const n of [1,7,10])FootballAvatar.remove(n)
+   setup(parsePrompt('3 lawan 2, tim biru, lawan merah, kiper kuning'))
+   const buffer=cases[0][1],A=FootballAvatar.active,tint=(n,name)=>'#'+A.get(n).meshes.find(m=>m.name===name).material.color.getHexString()
+   await FootballAvatar.load([{numbers:[7],name:'star',buffer},{scope:'semua',numbers:[],name:'team',buffer}],match.cast);FootballAvatar.show(match.cast)
+   if(A.size!==11||Object.keys(match.cast).some(n=>!A.get(+n).holder.visible))throw Error('Group is incomplete')
+   const got=[tint(9,'Shirt'),tint(4,'Shirt'),tint(1,'Shirt'),tint(7,'Shirt')].join()
+   if(got!=='#184cb9,#d02a38,#ffcf21,#4477cc')throw Error('Team kits '+got)
+   if(new Set([4,5,6,1].map(n=>tint(n,'Head'))).size<3)throw Error('Opponents look identical')
+   $('prompt').value='jersey tim hijau';$('form').requestSubmit()
+   if(tint(9,'Shirt')!=='#1a984d'||tint(7,'Shirt')!=='#4477cc')throw Error('Kit change did not reach characters')
+   for(const n of [...A.keys()])FootballAvatar.remove(n)
+   await FootballAvatar.load([{scope:'lawan',numbers:[],name:'team',buffer}],match.cast);FootballAvatar.show(match.cast)
+   for(const a of Object.values(match.cast))if(A.has(a.pl.n)!==!!a.pl.red||a.rig.player.visible===!!a.pl.red)throw Error('Opponent group #'+a.pl.n)
+   for(const n of [...A.keys()])FootballAvatar.remove(n)
+   await FootballAvatar.load([{numbers:[10],name:'mixamo',buffer}])
   }
   // Going back to the template, and bad files that must not lose a character.
   const bad=async(buffer,re)=>{let msg='';try{await FootballAvatar.load([{numbers:[10],name:'x',buffer}])}catch(e){msg=e.message}if(!re.test(msg))throw Error('Expected '+re+' got '+msg);if(!FootballAvatar.active.has(10))throw Error('Character lost after a bad file')}

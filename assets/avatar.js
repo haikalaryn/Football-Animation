@@ -55,7 +55,48 @@ const FootballAvatar=(()=>{
   }))
   return Array.isArray(old)?out:out[0]
  }
- function bind(model,rig){
+ // One model can dress a whole team. Garments are found by mesh or material
+ // name, reduced to neutral fabric detail, then coloured like the template kit.
+ const GARMENT=[['hair',/hair|beard|brow|moustache|mustache/i],['eyes',/eye|lash|teeth|tongue|glass/i],['boots',/shoe|boot|sneaker|footwear|cleat/i],
+  ['shorts',/bottom|pant|short(?!s?leeve)|trouser|jean|skirt/i],['shirt',/top|shirt|jersey|torso|jacket|hoodie|sweater|cloth/i],['skin',/body|skin|head|face|arm|hand|leg/i]]
+ const garment=(...names)=>{for(const n of names)for(const [k,re] of GARMENT)if(re.test(n||''))return k;return null}
+ const neutral=new WeakMap()
+ function detail(map){
+  if(neutral.has(map))return neutral.get(map)
+  const size=Math.min(1024,map.image.width),c=document.createElement('canvas');c.width=c.height=size
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(map.image,0,0,size,size)
+  const d=g.getImageData(0,0,size,size),p=d.data
+  let sum=0,count=0
+  const lum=i=>.3*p[i]+.59*p[i+1]+.11*p[i+2]
+  for(let i=0;i<p.length;i+=4)if(p[i+3]>40){const v=lum(i);if(v>4){sum+=v;count++}}
+  const mean=sum/Math.max(1,count)||1
+  for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=Math.min(255,232*Math.pow(Math.max(.08,lum(i)/mean),.55))
+  g.putImageData(d,0,0)
+  const out=new T.CanvasTexture(c)
+  for(const k of ['wrapS','wrapT','flipY','colorSpace','channel','anisotropy'])out[k]=map[k]
+  out.repeat.copy(map.repeat);out.offset.copy(map.offset);out.needsUpdate=true
+  neutral.set(map,out);return out
+ }
+ function variant(meshes,profile){
+  const parts=[]
+  for(const mesh of meshes)for(const m of [mesh.material].flat()){
+   const kind=garment(mesh.name,m.name)
+   if(!kind||kind==='eyes')continue
+   if(kind==='skin'){
+    // Only darken: the source skin is the lightest tone its texture can show.
+    const tone=new T.Color(profile.skin),light=new T.Color(0xe3a074)
+    m.color.multiply(new T.Color(Math.min(1,tone.r/light.r),Math.min(1,tone.g/light.g),Math.min(1,tone.b/light.b)))
+   }else{
+    if(m.map)m.map=detail(m.map)
+    m.color.set(kind==='hair'?profile.hair:0xffffff)
+    if(kind!=='hair')parts.push([kind,m])
+   }
+   m.needsUpdate=true
+  }
+  const dressed=parts.some(p=>p[0]==='shirt')
+  return {dressed,paint:wear=>{for(const [kind,m] of parts)if(wear[kind])m.color.copy(wear[kind].color)}}
+ }
+ function bind(model,rig,team=false){
   const bones=mapBones(model),holder=new T.Group()
   holder.name='Avatar';holder.add(model)
   const meshes=[],extra=[]
@@ -68,6 +109,7 @@ const FootballAvatar=(()=>{
    else if(o.isMesh){meshes.push(o);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.material=material(o.material)}
   })
   extra.forEach(o=>o.removeFromParent())
+  const look=team?variant(meshes,rig.profile):null
   if(!meshes.some(m=>m.isSkinnedMesh))throw Error('Tidak ada bentuk tubuh yang menempel ke rig. Ekspor ulang karakter beserta mesh-nya.')
   for(const m of meshes)if(m.isSkinnedMesh)m.skeleton.pose()
   holder.updateMatrixWorld(true)
@@ -198,7 +240,7 @@ const FootballAvatar=(()=>{
     if(low<0){holder.position.y-=low;holder.updateMatrixWorld(true)}
    }
   }
-  return {holder,bones,apply,meshes,soles}
+  return {holder,bones,apply,meshes,soles,look}
  }
  async function parse(buffer,name){
   if(buffer.byteLength>150e6)throw Error(name+' terlalu besar (maksimal 150 MB). Kecilkan teksturnya dulu.')
@@ -229,21 +271,30 @@ const FootballAvatar=(()=>{
   a.holder.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}})
  }
  // Bind before removing the old one, so a bad file never loses a good character.
- function use(number,model){
+ function use(number,model,team=false){
   const source=squad.find(o=>o.profile.number===number)
   if(!source)throw Error('Nomor '+number+' tidak ada. Pakai nomor 1 sampai 11.')
-  const avatar=bind(CharacterLoaders.clone(model),source)
+  const avatar=bind(CharacterLoaders.clone(model),source,team)
   remove(number);active.set(number,avatar);scene.add(avatar.holder)
   return avatar
  }
- async function load(list){
-  const notes=[]
-  for(const {numbers,name,buffer} of list){
+ // "lawan" covers the defending side with its keeper, "tim" the attackers.
+ function shirts(scope,cast={}){
+  const red=n=>cast[n]?!!cast[n].pl.red:[1,4,5,6].includes(n)
+  return squad.map(o=>o.profile.number).filter(n=>scope==='semua'||red(n)===(scope==='lawan')).sort((a,b)=>a-b)
+ }
+ // A single shirt keeps the model's own clothes. A group wears the team kit,
+ // and a shirt named on its own always wins over a group.
+ async function load(list,cast){
+  const notes=[],single=new Set(list.filter(c=>!c.scope&&c.numbers.length===1).map(c=>c.numbers[0]))
+  for(const {scope,numbers:given,name,buffer} of [...list].sort((a,b)=>!!b.scope-!!a.scope)){
+   const team=!!scope||given.length>1,numbers=(scope?shirts(scope,cast):given).filter(n=>!team||!single.has(n))
    const model=await parse(buffer,name)
    let lost=false
    model.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())if(m.map&&!loaded(m.map))lost=true})
    if(lost)notes.push(name+': sebagian tekstur tidak ikut di dalam file, jadi memakai warna polos. Ekspor ulang dengan tekstur tertanam (embed media).')
-   for(const n of numbers)use(n,model)
+   for(const n of numbers)use(n,model,team)
+   if(team&&numbers.some(n=>!active.get(n).look.dressed))notes.push(name+': bajunya menyatu dengan badan, jadi warna jersey tidak bisa dibedakan. Pisahkan mesh atau material bajunya dengan nama seperti "Shirt" dan "Shorts".')
   }
   return notes
  }
@@ -252,9 +303,9 @@ const FootballAvatar=(()=>{
   for(const o of squad){
    const n=o.profile.number,a=active.get(n)
    o.player.visible=!!cast[n]&&!a
-   if(a)a.holder.visible=!!cast[n]
+   if(a){a.holder.visible=!!cast[n];if(a.look)a.look.paint(o.wear)}
   }
  }
  function sample(cast,t,ballAt){for(const [n,a] of active)if(cast[n])a.apply(cast[n].rig,cast[n].actions,t,ballAt)}
- return {load,use,remove,show,sample,active,parse,readBone}
+ return {load,shirts,use,remove,show,sample,active,parse,readBone}
 })()

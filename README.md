@@ -42,8 +42,11 @@ Karakter sendiri bersifat opsional. Nomor yang tidak diberi file tetap memakai t
 
 ~~~sh
 node scripts/render-match.cjs gol.mp4 --player 10=karakter.glb "nomor 10 trivela melewati 1 bek lalu menembak"
-node scripts/simulate.cjs tim.html --player 7,9,11=pemain.glb --player 1=kiper.fbx "3 lawan 2, ditepis kiper"
+node scripts/render-match.cjs duel.mp4 --player 9=bintang.glb --player semua=bintang.glb "3 lawan 2, tim biru, lawan merah"
+node scripts/simulate.cjs tim.html --player lawan=pemain.glb --player 1=kiper.fbx "3 lawan 2, ditepis kiper"
 ~~~
+
+**Satu karakter untuk banyak pemain.** Pakai `lawan`, `tim` atau `semua` sebagai ganti nomor, atau pilihan yang sama di simulator. Jersey, celana dan sepatunya mengikuti warna tim, sedangkan kulit, rambut dan tinggi badan dibuat berbeda. Karakter yang dipasang ke satu nomor saja mempertahankan pakaian aslinya. Bentuk wajah dan model rambut tetap sama untuk semua salinan.
 
 | Syarat | Keterangan |
 |---|---|
@@ -51,7 +54,7 @@ node scripts/simulate.cjs tim.html --player 7,9,11=pemain.glb --player 1=kiper.f
 | File | `.glb`, atau `.fbx` versi 7 ke atas dengan tekstur tertanam. GLB tanpa kompresi Draco, Meshopt atau KTX2 |
 | FBX 6.1 | Dikonversi otomatis dari terminal jika Blender terpasang |
 
-Ukuran, arah badan, panjang kaki dan bentuk sepatu disesuaikan otomatis. Warna jersey di prompt hanya berlaku untuk template. Wajah dan pakaian karakter belum dianimasikan terpisah. HTML dari `simulate.cjs --player` memuat file karakternya, jadi pastikan kamu boleh membagikan aset itu.
+Ukuran, arah badan, panjang kaki dan bentuk sepatu disesuaikan otomatis. Pewarnaan jersey memerlukan mesh atau material baju yang terpisah dari badan. Wajah dan pakaian karakter belum dianimasikan terpisah. HTML dari `simulate.cjs --player` memuat file karakternya, jadi pastikan kamu boleh membagikan aset itu.
 
 ## Contoh prompt
 
