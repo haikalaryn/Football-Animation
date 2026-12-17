@@ -95,7 +95,7 @@ For anything else, write a JSON script and run it with `--plan`. See the [exampl
 
 ## Contributing
 
-Run `npm install`, then `npm test`. For a new term, add its data to [terms.js](assets/terms.js), its movement to [sequence.js](assets/sequence.js) and [match.js](assets/match.js), and a test that measures the movement.
+See the [contributing guide](CONTRIBUTING.md). In short: run `npm install`, then `npm test`. For a new term, add its data to [terms.js](assets/terms.js), its movement to [sequence.js](assets/sequence.js) and [match.js](assets/match.js), and a test that measures the movement.
 
 ## License
 

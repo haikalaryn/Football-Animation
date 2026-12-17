@@ -1,0 +1,50 @@
+name: Bug report
+description: The animation looks wrong, a prompt fails or a command crashes
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Indonesian. Boleh memakai bahasa Indonesia.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Simulator (simulation.html)
+        - Creating HTML (simulate.cjs)
+        - Rendering MP4 (render-match.cjs)
+        - Through an AI agent
+        - Tests or build
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt or command
+      description: Paste it exactly. Add the JSON if you used --plan.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+      description: Mention the time in the animation if you can. Screenshots and videos help.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Your setup
+      placeholder: Windows 11, Node.js 22, Chrome 140
+  - type: textarea
+    id: character
+    attributes:
+      label: Custom character
+      description: If you used one, say the file format and where the rig came from. Only attach a file you are allowed to share.

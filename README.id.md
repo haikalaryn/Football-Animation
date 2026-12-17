@@ -103,7 +103,7 @@ Untuk adegan lain, tulis naskah JSON dan jalankan dengan `--plan`. Lihat [contoh
 
 ## Kontribusi
 
-Jalankan `npm install` lalu `npm test`. Untuk istilah baru, tambahkan data di [terms.js](assets/terms.js), gerakannya di [sequence.js](assets/sequence.js) dan [match.js](assets/match.js), serta tes yang mengukur gerakannya.
+Lihat [panduan kontribusi](CONTRIBUTING.md) (bahasa Inggris). Singkatnya, jalankan `npm install` lalu `npm test`. Untuk istilah baru, tambahkan data di [terms.js](assets/terms.js), gerakannya di [sequence.js](assets/sequence.js) dan [match.js](assets/match.js), serta tes yang mengukur gerakannya.
 
 ## Lisensi
 
